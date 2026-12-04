@@ -24,6 +24,11 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
 	revealEls.forEach((el) => el.classList.add('is-visible'));
 }
 
+// Close the phone menu after a link in it is chosen
+document.querySelectorAll('.site-menu a').forEach((link) => {
+	link.addEventListener('click', () => link.closest('details').removeAttribute('open'));
+});
+
 // Copy email buttons: feedback shows on the button itself
 document.querySelectorAll('.copy-email').forEach((button) => {
 	const status = button.querySelector('.copy-email__status');
@@ -48,9 +53,12 @@ document.querySelectorAll('.copy-email').forEach((button) => {
 		status.textContent = copied ? 'Copied to clipboard' : 'Press Ctrl+C or ⌘C to copy';
 		button.classList.toggle('is-copied', copied);
 		clearTimeout(timer);
-		timer = setTimeout(() => {
-			status.textContent = idle;
-			button.classList.remove('is-copied');
-		}, 2500);
+		// Success resets after a moment; the manual-copy hint stays until the next click
+		if (copied) {
+			timer = setTimeout(() => {
+				status.textContent = idle;
+				button.classList.remove('is-copied');
+			}, 2500);
+		}
 	});
 });
